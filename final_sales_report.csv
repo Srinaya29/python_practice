@@ -1,0 +1,10 @@
+Product,Category,Region,Quantity,Sales,Discount,GrossSales,DiscountAmount,NetSales,SalesCategory,Contribution %
+Laptop,Electronics,South,2,50000,0.1,100000,10000.0,90000.0,High Value,51.21638924455826
+Mouse,Electronics,North,5,800,0.05,4000,200.0,3800.0,Regular Value,0.8194622279129321
+Chair,Furniture,West,3,3500,0.0,10500,0.0,10500.0,Regular Value,3.585147247119078
+Desk,Furniture,South,2,7000,0.08,14000,1120.0,12880.0,Regular Value,7.170294494238156
+Mobile,Electronics,East,4,20000,0.12,80000,9600.0,70400.0,High Value,20.486555697823302
+Notebook,Stationery,North,10,100,0.0,1000,0.0,1000.0,Regular Value,0.10243277848911651
+Pen,Stationery,East,20,25,0.05,500,25.0,475.0,Regular Value,0.02560819462227913
+Printer,Electronics,West,1,15000,0.05,15000,750.0,14250.0,Regular Value,15.364916773367476
+Keyboard,Electronics,South,3,1200,0.05,3600,180.0,3420.0,Regular Value,1.229193341869398

@@ -1,0 +1,295 @@
+sql connection with python
+ import sqlite3
+ 
+Books
+ 
+Column	Description
+book_id	Unique book identifier
+title	Book title
+author	Author name
+category	Book category
+price	Book price
+available_copies	Number of available copies
+ 
+ 
+Members
+ 
+Column	Description
+member_id	Unique member identifier
+member_name	Member name
+email	Unique email address
+city	Member location
+ 
+ 
+Column	Description
+issue_id	Unique issue identifier
+book_id	Book issued
+member_id	Member receiving the book
+issue_date	Date of issue
+return_date	Date of return
+ 
+status	Issued or Returned
+ 
+ 
+Library Management Database Using Python and SQL
+ 
+1. Business Scenario
+A small training institute maintains a library for its learners. The institute wants a Python application to manage books, members, and book-issue transactions.
+The application should:
+Create a SQL database and tables.
+Insert book and member records.
+retrieve and filter data.
+Update existing records.
+Delete records safely.
+Issue and return books.
+Perform joins and aggregations.
+ 
+ 
+Use parameterized SQL queries.
+Manage transactions and errors.
+Export query results to a CSV file.
+This case study uses SQLite, which is included with Python and does not require a separate database server.
+ 
+import sqlite3 import csv from datetime import date from pathlib import Path DATABASE_NAME = "library.db"
+ 
+def create_connection(database_name):     """     Create and return a connection to the SQLite database.     SQLite creates the database file automatically if it     does not already exist.     """     try:         connection = sqlite3.connect(database_name)         # Return query results as dictionary-like rows.         connection.row_factory = sqlite3.Row         # Enable foreign-key enforcement.         connection.execute("PRAGMA foreign_keys = ON")
+
+
+ print(f"Connected successfully to {database_name}")         return connection     except sqlite3.Error as error:         print("Database connection error:", error)         return None
+ 
+conn = create_connection("myapp.db") if conn:     # safe to use conn     cursor = conn.cursor()
+ 
+row["username"]  # instead of row[0]
+ 
+def create_tables(connection):     """Create Books, Members and BookIssues tables."""     create_books_table = """     CREATE TABLE IF NOT EXISTS Books (         book_id INTEGER PRIMARY KEY,         title TEXT NOT NULL,         author TEXT NOT NULL,         category TEXT NOT NULL,         price REAL NOT NULL CHECK(price > 0),         available_copies INTEGER NOT NULL             CHECK(available_copies >= 0)     );     """
+ 
+create_members_table = """     CREATE TABLE IF NOT EXISTS Members (         member_id INTEGER PRIMARY KEY,         member_name TEXT NOT NULL,         email TEXT NOT NULL UNIQUE,         city TEXT NOT NULL     );     """
+ 
+create_issues_table = """     CREATE TABLE IF NOT EXISTS BookIssues (         issue_id INTEGER PRIMARY KEY AUTOINCREMENT,         book_id INTEGER NOT NULL,         member_id INTEGER NOT NULL,         issue_date TEXT NOT NULL,         return_date TEXT,         status TEXT NOT NULL             CHECK(status IN ('Issued', 'Returned')),         FOREIGN KEY (book_id)             REFERENCES Books(book_id),         FOREIGN KEY (member_id)             REFERENCES Members(member_id)     );     """
+ 
+try:         cursor = connection.cursor()         cursor.execute(create_books_table)         cursor.execute(create_members_table)         cursor.execute(create_issues_table)         connection.commit()         print("Database tables created successfully.")     except sqlite3.Error as error:         connection.rollback()         print("Table creation error:", error)
+ 
+
+ def insert_books(connection):     """Insert multiple book records."""     books = [         (101, "Python Basics", "Ravi Kumar", "Programming", 550.00, 4),         (102, "Learning SQL", "Meera Nair", "Database", 650.00, 3),         (103, "Data Analytics", "John Mathew", "Analytics", 750.00, 2),         (104, "Machine Learning", "Anita Rao", "AI", 900.00, 3),         (105, "Cloud Fundamentals", "David Joseph", "Cloud", 600.00, 5)     ]     insert_query = """     INSERT OR IGNORE INTO Books     (book_id, title, author, category, price, available_copies)     VALUES (?, ?, ?, ?, ?, ?);     """
+ 
+insert_query = """     INSERT OR IGNORE INTO Books     (book_id, title, author, category, price, available_copies)     VALUES (?, ?, ?, ?, ?, ?);     """     try:         cursor = connection.cursor()         cursor.executemany(insert_query, books)         connection.commit()         print("Book records inserted successfully.")     except sqlite3.Error as error:         connection.rollback()         print("Book insertion error:", error)
+ 
+def insert_members(connection):     """Insert multiple library members."""     members = [         (201, "Asha", "asha@example.com", "Bengaluru"),         (202, "Rahul", "rahul@example.com", "Chennai"),         (203, "Priya", "priya@example.com", "Hyderabad"),         (204, "Kiran", "kiran@example.com", "Pune")     ]     insert_query = """     INSERT OR IGNORE INTO Members     (member_id, member_name, email, city)     VALUES (?, ?, ?, ?);     """
+ 
+try:         cursor = connection.cursor()         cursor.executemany(insert_query, members)         connection.commit()         print("Member records inserted successfully.")     except sqlite3.Error as error:         connection.rollback()         print("Member insertion error:", error)
+ 
+def display_all_books(connection):     """Retrieve and display every book."""     query = """     SELECT         book_id,         title,         author,         category,         price,         available_copies     FROM Books     ORDER BY title;     """
+ 
+cursor = connection.cursor()     cursor.execute(query)     rows = cursor.fetchall()     print("\nALL BOOKS")     print("-" * 85)     print(         f"{'ID':<6}"         f"{'Title':<25}"         f"{'Author':<20}"         f"{'Category':<15}"         f"{'Price':<10}"         f"{'Copies':<8}"     )     print("-" * 85)
+ 
+  for row in rows:         print(             f"{row['book_id']:<6}"             f"{row['title']:<25}"             f"{row['author']:<20}"             f"{row['category']:<15}"             f"{row['price']:<10.2f}"             f"{row['available_copies']:<8}"         )
+ 
+def find_books_by_category(connection, category):     """Find books belonging to a particular category."""     query = """     SELECT book_id, title, author, price     FROM Books     WHERE category = ?     ORDER BY price DESC;     """     cursor = connection.cursor()     cursor.execute(query, (category,))     rows = cursor.fetchall()
+ 
+print(f"\nBOOKS IN CATEGORY: {category}")     print("-" * 60)     if not rows:         print("No books found.")         return     for row in rows:         print(             row["book_id"],             row["title"],             row["author"],             row["price"]        )
+ 
+def find_books_by_category(connection, category):     """Find books belonging to a particular category."""     query = """    SELECT book_id, title, author, price    FROM Books    WHERE category = ?    ORDER BY price DESC;    """     cursor = connection.cursor()     cursor.execute(query, (category,))     rows = cursor.fetchall()     print(f"\nBOOKS IN CATEGORY: {category}")     print("-" * 60)     if not rows:         print("No books found.")         return for row in rows:         print(             row["book_id"],             row["title"],             row["author"],             row["price"]         )
+ 
+def search_books(connection, keyword):     """Search for books whose title contains a keyword."""     query = """     SELECT book_id, title, author, category     FROM Books     WHERE title LIKE ?     ORDER BY title;     """     search_value = f"%{keyword}%"     cursor = connection.cursor()     cursor.execute(query, (search_value,))     rows = cursor.fetchall()
+ 
+print(f"\nSEARCH RESULTS FOR: {keyword}")     print("-" * 60)     for row in rows:         print(             row["book_id"],             row["title"],             row["author"],             row["category"]        )
+ 
+
+try:         cursor = connection.cursor()         cursor.executemany(insert_query, members)         connection.commit()         print("Member records inserted successfully.")     except sqlite3.Error as error:         connection.rollback()         print("Member insertion error:", error)
+ 
+def display_all_books(connection):     """Retrieve and display every book."""     query = """     SELECT         book_id,         title,         author,         category,         price,         available_copies     FROM Books     ORDER BY title;     """
+ 
+cursor = connection.cursor()     cursor.execute(query)     rows = cursor.fetchall()     print("\nALL BOOKS")     print("-" * 85)     print(         f"{'ID':<6}"         f"{'Title':<25}"         f"{'Author':<20}"         f"{'Category':<15}"         f"{'Price':<10}"         f"{'Copies':<8}"     )     print("-" * 85)
+ 
+  for row in rows:         print(             f"{row['book_id']:<6}"             f"{row['title']:<25}"             f"{row['author']:<20}"             f"{row['category']:<15}"             f"{row['price']:<10.2f}"             f"{row['available_copies']:<8}"         )
+ 
+def find_books_by_category(connection, category):     """Find books belonging to a particular category."""     query = """     SELECT book_id, title, author, price     FROM Books     WHERE category = ?     ORDER BY price DESC;     """     cursor = connection.cursor()     cursor.execute(query, (category,))     rows = cursor.fetchall()
+ 
+print(f"\nBOOKS IN CATEGORY: {category}")     print("-" * 60)     if not rows:         print("No books found.")         return     for row in rows:         print(             row["book_id"],             row["title"],             row["author"],             row["price"]        )
+ 
+def find_books_by_category(connection, category):     """Find books belonging to a particular category."""     query = """    SELECT book_id, title, author, price    FROM Books    WHERE category = ?    ORDER BY price DESC;    """     cursor = connection.cursor()     cursor.execute(query, (category,))     rows = cursor.fetchall()     print(f"\nBOOKS IN CATEGORY: {category}")     print("-" * 60)     if not rows:         print("No books found.")         return for row in rows:         print(             row["book_id"],             row["title"],             row["author"],             row["price"]         )
+ 
+def search_books(connection, keyword):     """Search for books whose title contains a keyword."""     query = """     SELECT book_id, title, author, category     FROM Books     WHERE title LIKE ?     ORDER BY title;     """     search_value = f"%{keyword}%"     cursor = connection.cursor()     cursor.execute(query, (search_value,))     rows = cursor.fetchall()
+ 
+print(f"\nSEARCH RESULTS FOR: {keyword}")     print("-" * 60)     for row in rows:         print(             row["book_id"],             row["title"],             row["author"],             row["category"]        )
+  
+
+
+
+
+  def insert_new_employee(
+    connection,
+    employee_id,
+    employee_name,
+    department_id,
+    salary,
+    experience,
+    rating,
+):
+    """Insert one employee record."""
+    connection. Execute(
+        """
+        INSERT INTO employees
+        (
+            employee_id,
+            employee_name,
+            department_id,
+            salary,
+            experience,
+            rating
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            employee_id,
+            employee_name,
+            department_id,
+            salary,
+            experience,
+            rating,
+        ),
+    )
+    connection.commit()
+    print(f"New employee {employee_name} inserted successfully.")
+
+ 
+def delete_employee(connection, employee_id):
+    """Delete an employee record."""
+    cursor = connection.cursor()
+    cursor.execute(
+        """
+        DELETE FROM employees
+        WHERE employee_id = ?
+        """,
+        (employee_id,),
+    )
+    connection.commit()
+    if cursor.rowcount > 0:
+        print(f"\nEmployee {employee_id} deleted successfully.")
+    else:
+        print("\nEmployee not found. No record was deleted.")
+
+ 
+def display_department_summary(connection):
+    """Perform grouping and aggregation."""
+    query = """
+        SELECT
+            d.department_name,
+            COUNT(e.employee_id) AS employee_count,
+            ROUND(AVG(e.salary), 2) AS average_salary,
+            SUM(e.salary) AS total_salary,
+            ROUND(AVG(e.rating), 2) AS average_rating,
+            MAX(e.salary) AS highest_salary
+        FROM departments AS d
+        LEFT JOIN employees AS e
+            ON d.department_id = e.department_id
+        GROUP BY d.department_id, d.department_name
+        ORDER BY total_salary DESC
+    """
+    summary_df = pd.read_sql_query(query, connection)
+    print("\nDepartment-wise Summary")
+    print("-" * 70)
+    print(summary_df.to_string(index=False))
+    return summary_df
+
+ 
+def display_top_performers(connection):
+    """Display employees with rating greater than or equal to 4.5."""
+    query = """
+        SELECT
+            employee_name,
+            salary,
+            experience,
+            rating
+        FROM employees
+        WHERE rating >= 4.5
+        ORDER BY rating DESC, experience DESC
+    """
+    result_df = pd.read_sql_query(query, connection)
+    print("\nTop Performers")
+    print("-" * 70)
+    print(result_df.to_string(index=False))
+
+
+ 
+def display_promotion_eligible_employees(connection):
+    """Use SQL conditions to identify promotion eligibility."""
+    query = """
+        SELECT
+            employee_id,
+            employee_name,
+            experience,
+            rating,
+            CASE
+                WHEN experience > 5 AND rating > 4
+                    THEN 'Eligible'
+                ELSE 'Not Eligible'
+            END AS promotion_status
+        FROM employees
+        ORDER BY employee_id
+    """
+    result_df = pd.read_sql_query(query, connection)
+    print("\nPromotion Eligibility")
+    print("-" * 70)
+    print(result_df.to_string(index=False))
+
+ 
+def demonstrate_transaction(connection):
+    """
+    Demonstrate a transaction.
+    A 5% salary increase is applied to IT employees.
+    If an error occurs, all changes are rolled back.
+    """
+    try:
+        connection.execute("BEGIN")
+        connection.execute(
+            """
+            UPDATE employees
+            SET salary = salary * 1.05
+            WHERE department_id = 1
+            """
+        )
+        connection.commit()
+        print("\nTransaction completed successfully.")
+        print("IT employee salaries increased by 5%.")
+    except sqlite3.Error as error:
+        connection.rollback()
+        print("\nTransaction failed.")
+        print(f"Changes rolled back: {error}")
+
+
+ 
+def export_reports(connection):
+    """Export SQL query results to CSV files."""
+    employee_query = """
+        SELECT
+            e.employee_id,
+            e.employee_name,
+            d.department_name,
+            d.location,
+            e.salary,
+            e.experience,
+            e.rating
+        FROM employees AS e
+        INNER JOIN departments AS d
+            ON e.department_id = d.department_id
+        ORDER BY e.employee_id
+    """
+    employee_report = pd.read_sql_query(
+        employee_query,
+        connection,
+    )
+   employee_report.to_csv(
+        "employee_report.csv",
+        index=False,
+    )
+    department_summary = display_department_summary(connection)
+    department_summary.to_csv(
+        "department_summary.csv",
+        index=False,
+    )
+    print("\nReports exported successfully:")
+    print("1. employee_report.csv")
+    print("2. department_summary.csv")
+
+ 

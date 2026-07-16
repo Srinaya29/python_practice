@@ -1,0 +1,17 @@
+OrderID,Product,Category,Region,Quantity,UnitPrice,Discount
+
+1001,Laptop,Electronics,South,2,50000,0.10
+
+1002,Mouse,Electronics,North,5,800,0.05
+
+1003,Chair,Furniture,West,3,3500,0.00
+
+1004,Desk,Furniture,South,2,7000,0.08
+
+1005,Mobile,Electronics,East,4,20000,0.12
+
+1006,Notebook,Stationery,North,10,100,0.00
+
+1007,Pen,Stationery,East,20,25,0.05
+
+1008,Printer,Electronics,West,1,15000,
